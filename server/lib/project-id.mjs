@@ -5,14 +5,14 @@
  * init/status/migrate skills, so a single repo always maps to the same brain
  * directory. Before this module the call CLI keyed brains on the RAW cwd
  * basename (underscore preserved) while the init skill kebab-cased the id — so
- * `command_iq` (path) and `command-iq` (init) diverged and one repo's memory
+ * `external_systems` (path) and `external-systems` (init) diverged and one repo's memory
  * fragmented across sibling stores (see wicked-brain#56).
  *
  * Canonical convention: **kebab-case** — lowercase, non-alphanumerics collapse
  * to a single hyphen, trimmed. It matches `slugify()` in memory-promoter (used
  * for memory titles), is the documented/intended id in the init skill, and is
  * filesystem-safe on macOS, Linux, and Windows. Underscores and spaces fold to
- * hyphens; `command_iq` → `command-iq`.
+ * hyphens; `external_systems` → `external-systems`.
  *
  * Pure module — no fs, no I/O. `resolvePerProjectBrain` takes fs probes as
  * callbacks so it stays testable and cross-platform (forward slashes only).
@@ -59,7 +59,7 @@ export function slugifyId(text) {
 
 /**
  * Canonical project id for a working directory (or bare project name).
- * `projectId('/Users/me/Projects/command_iq')` → `'command-iq'`.
+ * `projectId('/Users/me/Projects/external_systems')` → `'external-systems'`.
  */
 export function projectId(input) {
   return slugifyId(baseName(input));
@@ -130,7 +130,7 @@ export function resolvePerProjectBrain({
   // the name. If so it's a single store — collapse to the canonical path instead
   // of reporting a false split. Only probe when both look present (avoids
   // realpath-on-missing throws) and never against a genuinely distinct dir
-  // (e.g. `command_iq` vs `command-iq`, which realpath to different inodes).
+  // (e.g. `external_systems` vs `external-systems`, which realpath to different inodes).
   if (legacyExists && canonExists && sameDir(canonicalDir, legacyDir)) {
     legacyExists = false;
   }

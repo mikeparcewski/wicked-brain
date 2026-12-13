@@ -30,22 +30,22 @@ Read/Write/Glob tools over shell commands when possible.
 - Another skill hit errors caused by the flat layout (e.g. port collisions
   with a second project, meta-brain federation not working)
 - **Split-brain merge** — two per-project dirs map to the same canonical id for
-  one repo (e.g. `projects/command_iq` AND `projects/command-iq`). `wicked-brain:status`
+  one repo (e.g. `projects/external_systems` AND `projects/external-systems`). `wicked-brain:status`
   or a `WARNING: split brain …` line from `wicked-brain-call` flags this. See
   the "Slug-merge" mode below.
 
 ## Slug-merge mode (two dirs, same repo — wicked-brain#56)
 
 Before the canonical `projectId()` slug landed, the CLI keyed per-project brains
-on the RAW cwd basename (`command_iq`, underscore preserved) while
-`wicked-brain:init` kebab-cased the id (`command-iq`). A single repo could end
+on the RAW cwd basename (`external_systems`, underscore preserved) while
+`wicked-brain:init` kebab-cased the id (`external-systems`). A single repo could end
 up with its memory fragmented across both dirs, and a lookup could silently
 resolve to the empty/degraded one. This mode merges them into the canonical id.
 
 **Canonical id** = the repo's cwd basename run through `projectId()` in
 `server/lib/project-id.mjs` (the single source of truth). For an ordinary ASCII
-name that is just lowercase + non-alphanumerics → hyphens (`command_iq` →
-`command-iq`); the full rule also NFKD-folds Unicode (`Zürich` → `zurich`) and
+name that is just lowercase + non-alphanumerics → hyphens (`external_systems` →
+`external-systems`); the full rule also NFKD-folds Unicode (`Zürich` → `zurich`) and
 falls back to `brain-<sha1>` for names that fold to empty — see the
 `wicked-brain:init` canonical rule for the exact steps. The canonical dir is
 always the kebab one.
@@ -69,7 +69,7 @@ always the kebab one.
    move the canonical dir's index aside and rebuild after the merge (see step 6)
    rather than trying to merge two SQLite files.
 5. **Never delete the raw dir until the merge is verified.** Rename it aside
-   (e.g. `command_iq.pre-merge`) so rollback stays possible.
+   (e.g. `external_systems.pre-merge`) so rollback stays possible.
 6. **Start the server on the canonical dir and `reindex`** so the SQLite index
    reflects the merged files:
    ```bash

@@ -9,10 +9,10 @@ import {
 
 // ---- projectId / slugifyId: the canonical slug convention (kebab-case) ----
 
-test("underscores fold to hyphens (the #56 command_iq split)", () => {
-  assert.equal(projectId("/Users/me/Projects/command_iq"), "command-iq");
+test("underscores fold to hyphens (the #56 external_systems split)", () => {
+  assert.equal(projectId("/Users/me/Projects/external_systems"), "external-systems");
   // The two divergent ids collapse to the SAME canonical slug.
-  assert.equal(projectId("command_iq"), projectId("command-iq"));
+  assert.equal(projectId("external_systems"), projectId("external-systems"));
 });
 
 test("spaces fold to a single hyphen and collapse runs", () => {
@@ -24,7 +24,7 @@ test("spaces fold to a single hyphen and collapse runs", () => {
 
 test("case is folded to lowercase", () => {
   assert.equal(slugifyId("WickedBrain"), "wickedbrain");
-  assert.equal(slugifyId("Command_IQ"), "command-iq");
+  assert.equal(slugifyId("External_Systems"), "external-systems");
   assert.equal(projectId("/x/y/Wicked-Estate"), "wicked-estate");
 });
 
@@ -60,8 +60,8 @@ test("empty / nullish input is handled", () => {
 // ---- baseName: cross-platform trailing-segment extraction ----
 
 test("baseName handles both separators and trailing slashes", () => {
-  assert.equal(baseName("/Users/me/Projects/command_iq"), "command_iq");
-  assert.equal(baseName("C:\\Users\\me\\command_iq"), "command_iq");
+  assert.equal(baseName("/Users/me/Projects/external_systems"), "external_systems");
+  assert.equal(baseName("C:\\Users\\me\\external_systems"), "external_systems");
   assert.equal(baseName("/Users/me/proj/"), "proj");
   assert.equal(baseName("bare-name"), "bare-name");
 });
@@ -81,7 +81,7 @@ function skillDocumentedSlug(cwdBasename) {
 
 test("projectId agrees with the init skill's documented kebab rule", () => {
   for (const name of [
-    "command_iq",
+    "external_systems",
     "wicked-brain",
     "My_Repo",
     "some.dotted.name",
@@ -114,33 +114,33 @@ function resolveWith(cwd, stores, indexed = []) {
 }
 
 test("fresh repo → canonical dir, no warning", () => {
-  const r = resolveWith("/p/command_iq", []);
-  assert.equal(r.path, join(ROOT, "command-iq"));
+  const r = resolveWith("/p/external_systems", []);
+  assert.equal(r.path, join(ROOT, "external-systems"));
   assert.equal(r.collision, false);
   assert.equal(r.warning, null);
 });
 
 test("only canonical store exists → canonical dir, no warning", () => {
-  const r = resolveWith("/p/command_iq", ["command-iq"], ["command-iq"]);
-  assert.equal(r.path, join(ROOT, "command-iq"));
+  const r = resolveWith("/p/external_systems", ["external-systems"], ["external-systems"]);
+  assert.equal(r.path, join(ROOT, "external-systems"));
   assert.equal(r.warning, null);
 });
 
 test("only legacy raw-basename store exists → serve legacy + warn to migrate", () => {
-  const r = resolveWith("/p/command_iq", ["command_iq"], ["command_iq"]);
-  assert.equal(r.path, join(ROOT, "command_iq"), "must not strand the existing brain");
+  const r = resolveWith("/p/external_systems", ["external_systems"], ["external_systems"]);
+  assert.equal(r.path, join(ROOT, "external_systems"), "must not strand the existing brain");
   assert.equal(r.collision, false);
-  assert.match(r.warning, /legacy id "command_iq"/);
-  assert.match(r.warning, /canonical id is "command-iq"/);
+  assert.match(r.warning, /legacy id "external_systems"/);
+  assert.match(r.warning, /canonical id is "external-systems"/);
 });
 
 test("SPLIT: both exist, canonical degraded (no index), legacy has index → serve legacy + warn (the #56 case)", () => {
   const r = resolveWith(
-    "/p/command_iq",
-    ["command-iq", "command_iq"], // both initialized
-    ["command_iq"],               // only the legacy store has a .brain.db
+    "/p/external_systems",
+    ["external-systems", "external_systems"], // both initialized
+    ["external_systems"],               // only the legacy store has a .brain.db
   );
-  assert.equal(r.path, join(ROOT, "command_iq"), "must serve the populated store, not the empty one");
+  assert.equal(r.path, join(ROOT, "external_systems"), "must serve the populated store, not the empty one");
   assert.equal(r.collision, true);
   assert.match(r.warning, /split brain/);
   assert.match(r.warning, /it has an index; canonical is empty/);
@@ -148,11 +148,11 @@ test("SPLIT: both exist, canonical degraded (no index), legacy has index → ser
 
 test("SPLIT: both exist and canonical is populated → prefer canonical", () => {
   const r = resolveWith(
-    "/p/command_iq",
-    ["command-iq", "command_iq"],
-    ["command-iq", "command_iq"], // both populated → tie-break to canonical
+    "/p/external_systems",
+    ["external-systems", "external_systems"],
+    ["external-systems", "external_systems"], // both populated → tie-break to canonical
   );
-  assert.equal(r.path, join(ROOT, "command-iq"));
+  assert.equal(r.path, join(ROOT, "external-systems"));
   assert.equal(r.collision, true);
   assert.match(r.warning, /split brain/);
 });
@@ -212,10 +212,10 @@ test("control: without the sameDir guard the same inputs WOULD read as a split",
 // must serve the content-bearing store, not silently pick the empty canonical.
 
 test("both stores lack an index but legacy holds content → serve the content-bearing store", () => {
-  const canonicalDir = join(ROOT, "command-iq");
-  const legacyDir = join(ROOT, "command_iq");
+  const canonicalDir = join(ROOT, "external-systems");
+  const legacyDir = join(ROOT, "external_systems");
   const r = resolvePerProjectBrain({
-    cwd: "/p/command_iq",
+    cwd: "/p/external_systems",
     projectsRoot: ROOT,
     storeExists: (dir) => dir === canonicalDir || dir === legacyDir,
     hasIndex: () => false,                       // neither has a built .brain.db
@@ -230,10 +230,10 @@ test("both stores lack an index but legacy holds content → serve the content-b
 });
 
 test("both stores empty (no index, no content) → tie-break to canonical", () => {
-  const canonicalDir = join(ROOT, "command-iq");
-  const legacyDir = join(ROOT, "command_iq");
+  const canonicalDir = join(ROOT, "external-systems");
+  const legacyDir = join(ROOT, "external_systems");
   const r = resolvePerProjectBrain({
-    cwd: "/p/command_iq",
+    cwd: "/p/external_systems",
     projectsRoot: ROOT,
     storeExists: (dir) => dir === canonicalDir || dir === legacyDir,
     hasIndex: () => false,
@@ -246,10 +246,10 @@ test("both stores empty (no index, no content) → tie-break to canonical", () =
 });
 
 test("both stores lack an index but canonical holds content → keep canonical", () => {
-  const canonicalDir = join(ROOT, "command-iq");
-  const legacyDir = join(ROOT, "command_iq");
+  const canonicalDir = join(ROOT, "external-systems");
+  const legacyDir = join(ROOT, "external_systems");
   const r = resolvePerProjectBrain({
-    cwd: "/p/command_iq",
+    cwd: "/p/external_systems",
     projectsRoot: ROOT,
     storeExists: (dir) => dir === canonicalDir || dir === legacyDir,
     hasIndex: () => false,

@@ -475,16 +475,16 @@ test("path resolution uses the canonical (kebab) slug and warns on a split brain
   const home = mkdtempSync(join(tmpdir(), "wb-home-"));
   const projectsRoot = join(home, ".wicked-brain", "projects");
   const cwdDir = mkdtempSync(join(tmpdir(), "repo_")); // underscore-friendly parent
-  const repoDir = join(cwdDir, "command_iq");
+  const repoDir = join(cwdDir, "external_systems");
   mkdirSync(repoDir, { recursive: true });
 
-  const legacyDir = join(projectsRoot, "command_iq"); // raw basename, populated
-  const canonDir = join(projectsRoot, "command-iq");  // canonical, degraded
+  const legacyDir = join(projectsRoot, "external_systems"); // raw basename, populated
+  const canonDir = join(projectsRoot, "external-systems");  // canonical, degraded
   mkdirSync(join(legacyDir, "_meta"), { recursive: true });
-  writeFileSync(join(legacyDir, "brain.json"), JSON.stringify({ id: "command-iq" }));
+  writeFileSync(join(legacyDir, "brain.json"), JSON.stringify({ id: "external-systems" }));
   writeFileSync(join(legacyDir, ".brain.db"), "not empty");
   mkdirSync(join(canonDir, "_meta"), { recursive: true });
-  writeFileSync(join(canonDir, "brain.json"), JSON.stringify({ id: "command-iq" }));
+  writeFileSync(join(canonDir, "brain.json"), JSON.stringify({ id: "external-systems" }));
 
   // --status reads config only (no spawn); resolveBrainPath still runs.
   const res = spawnSync(
@@ -501,7 +501,7 @@ test("path resolution uses the canonical (kebab) slug and warns on a split brain
   const parsed = tryJson(res.stdout || "");
   assert.ok(parsed, `status not JSON: ${res.stdout}`);
   // Must serve the POPULATED legacy store, not the empty canonical one.
-  assert.equal(basename(parsed.brain_path), "command_iq",
+  assert.equal(basename(parsed.brain_path), "external_systems",
     `resolved to ${parsed.brain_path}, expected the populated legacy store`);
   // Actionable split-brain warning on stderr.
   assert.match(res.stderr, /WARNING: split brain/,
@@ -516,22 +516,22 @@ test("a fresh canonical brain with only .gitkeep is NOT counted as populated (#5
   const home = mkdtempSync(join(tmpdir(), "wb-home-"));
   const projectsRoot = join(home, ".wicked-brain", "projects");
   const cwdDir = mkdtempSync(join(tmpdir(), "repo_"));
-  const repoDir = join(cwdDir, "command_iq");
+  const repoDir = join(cwdDir, "external_systems");
   mkdirSync(repoDir, { recursive: true });
 
   // LEGACY raw-basename store holds real content (a memory note, no built index).
-  const legacyDir = join(projectsRoot, "command_iq");
+  const legacyDir = join(projectsRoot, "external_systems");
   mkdirSync(join(legacyDir, "memory"), { recursive: true });
-  writeFileSync(join(legacyDir, "brain.json"), JSON.stringify({ id: "command-iq" }));
+  writeFileSync(join(legacyDir, "brain.json"), JSON.stringify({ id: "external-systems" }));
   writeFileSync(join(legacyDir, "memory", "decision-jwt.md"), "# real memory\n");
 
   // CANONICAL kebab store is a FRESH init: only .gitkeep + empty chunks scaffold.
-  const canonDir = join(projectsRoot, "command-iq");
+  const canonDir = join(projectsRoot, "external-systems");
   mkdirSync(join(canonDir, "memory"), { recursive: true });
   mkdirSync(join(canonDir, "raw"), { recursive: true });
   mkdirSync(join(canonDir, "chunks", "extracted"), { recursive: true });
   mkdirSync(join(canonDir, "chunks", "inferred"), { recursive: true });
-  writeFileSync(join(canonDir, "brain.json"), JSON.stringify({ id: "command-iq" }));
+  writeFileSync(join(canonDir, "brain.json"), JSON.stringify({ id: "external-systems" }));
   writeFileSync(join(canonDir, "memory", ".gitkeep"), "");
   writeFileSync(join(canonDir, "raw", ".gitkeep"), "");
 
@@ -549,7 +549,7 @@ test("a fresh canonical brain with only .gitkeep is NOT counted as populated (#5
   const parsed = tryJson(res.stdout || "");
   assert.ok(parsed, `status not JSON: ${res.stdout}`);
   // The .gitkeep-only canonical store must NOT count as populated — serve legacy.
-  assert.equal(basename(parsed.brain_path), "command_iq",
+  assert.equal(basename(parsed.brain_path), "external_systems",
     `resolved to ${parsed.brain_path}; a .gitkeep-only canonical store must not count as content`);
 });
 

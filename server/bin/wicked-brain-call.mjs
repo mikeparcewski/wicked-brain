@@ -88,8 +88,8 @@ function coerce(s) {
 // The per-project slug is CANONICAL (kebab-case via projectId) so the same repo
 // always maps to the same brain dir regardless of which tool resolved it — the
 // fix for the split-brain fragmentation in wicked-brain#56, where the CLI keyed
-// on the raw cwd basename (`command_iq`) while the init skill kebab-cased it
-// (`command-iq`). resolvePerProjectBrain also detects an existing legacy
+// on the raw cwd basename (`external_systems`) while the init skill kebab-cased it
+// (`external-systems`). resolvePerProjectBrain also detects an existing legacy
 // raw-basename store alongside the canonical one and surfaces an actionable
 // warning (via onWarn) instead of silently serving a degraded/empty brain.
 
@@ -423,7 +423,7 @@ async function ensureServer(brainPath, opts) {
     // the server roots LSP at the project and persists source_path for
     // port-resolution consumers (wicked-garden hooks match configs by
     // source_path). Compare via projectId so a raw-basename brain dir
-    // (`command_iq`) still matches its canonical cwd (`command-iq`) and vice versa.
+    // (`external_systems`) still matches its canonical cwd (`external-systems`) and vice versa.
     if (!sourcePath && projectId(brainPath) === projectId(process.cwd())) {
       sourcePath = process.cwd();
     }

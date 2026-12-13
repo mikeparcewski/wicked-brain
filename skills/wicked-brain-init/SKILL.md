@@ -128,8 +128,8 @@ reduces to "lowercase, non-alphanumerics → hyphens", but the full rule is:
 > by `projectId()` in `server/lib/project-id.mjs` — treat that function as
 > authoritative and do not re-derive a simpler rule. The id you pick here and the
 > dir `wicked-brain-call` auto-resolves therefore always match. Underscores and
-> spaces collapse to hyphens: `command_iq` and `My Repo` become `command-iq` and
-> `my-repo`. Do NOT keep the raw basename (e.g. `command_iq`) as the id — a raw-basename brain dir
+> spaces collapse to hyphens: `external_systems` and `My Repo` become `external-systems` and
+> `my-repo`. Do NOT keep the raw basename (e.g. `external_systems`) as the id — a raw-basename brain dir
 > and a kebab brain dir for the same repo is the split-brain fragmentation from
 > wicked-brain#56, where one repo's memory ends up scattered across two stores
 > and lookups silently resolve to the empty one. If you find both a raw-basename

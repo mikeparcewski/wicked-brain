@@ -61,7 +61,7 @@ Compute the canonical id for the current repo with the same `projectId()` rule
 the CLI and `wicked-brain:init` use (`projectId()` in
 `server/lib/project-id.mjs` is the source of truth). For an ordinary ASCII repo
 name that is just the cwd basename lowercased with non-alphanumerics replaced by
-hyphens (`command_iq` → `command-iq`); the full rule also NFKD-folds Unicode
+hyphens (`external_systems` → `external-systems`); the full rule also NFKD-folds Unicode
 (`Zürich` → `zurich`) and falls back to `brain-<sha1>` for names that fold to
 empty — see the `wicked-brain:init` canonical rule for the exact steps. Then
 list `~/.wicked-brain/projects/` (Windows:
@@ -70,7 +70,7 @@ list `~/.wicked-brain/projects/` (Windows:
 - Windows PowerShell: `Get-ChildItem "$env:USERPROFILE\.wicked-brain\projects"`
 
 Flag a collision when **more than one** directory maps to the same canonical id
-(e.g. both `command_iq` and `command-iq` exist), or when the resolved brain has
+(e.g. both `external_systems` and `external-systems` exist), or when the resolved brain has
 **0 chunks / no `.brain.db`** while a sibling dir for the same repo has content:
 
 ```
